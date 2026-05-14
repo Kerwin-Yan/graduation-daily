@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>毕业日报 Daily News</title>
+  <meta name="description" content="毕业日报纪念页面，适合在手机和微信中查看。">
+  <meta property="og:title" content="毕业日报 Daily News">
+  <meta property="og:description" content="毕业日报纪念页面，适合在手机和微信中查看。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/grad-bouquet.jpg">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242426;
+      --muted: #696a6e;
+      --paper: #f1f0ec;
+      --paper-deep: #dcdbd5;
+      --line: #2f3134;
+      --line-mid: rgba(47, 49, 52, 0.42);
+      --line-soft: rgba(47, 49, 52, 0.18);
+      --red: #8d2429;
+      --red-deep: #65161b;
+      --blue: #30343a;
+      --teal: #42615c;
+      --gold: #9f7b45;
+      --soft: #faf9f5;
+      --shadow: 0 30px 90px rgba(25, 25, 24, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: #d7d5ce;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      color: var(--ink);
+      font-family: "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.34) 1px, transparent 1px) 0 0 / 42px 42px,
+        linear-gradient(0deg, rgba(101, 22, 27, 0.04) 1px, transparent 1px) 0 0 / 42px 42px,
+        radial-gradient(circle at 14% 8%, rgba(255,255,255,0.74), transparent 32%),
+        linear-gradient(120deg, #e3e1db, #cfcac1 52%, #bdb8b0);
+      letter-spacing: 0;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px;
+      background: color-mix(in oklch, #ededeb 88%, transparent);
+      border-bottom: 1px solid rgba(47, 49, 52, 0.26);
+      backdrop-filter: blur(14px);
+    }
+
+    .toolbar button {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid rgba(101, 22, 27, 0.38);
+      border-radius: 999px;
+      color: var(--red-deep);
+      background: rgba(255, 255, 255, 0.58);
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .toolbar button:hover,
+    .toolbar button:focus-visible {
+      background: rgba(141, 36, 41, 0.1);
+      border-color: rgba(101, 22, 27, 0.78);
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .toolbar button.is-active {
+      color: #fbf8f0;
+      background: var(--red-deep);
+      border-color: var(--red-deep);
+    }
+
+    .stage {
+      width: 100%;
+      padding: clamp(18px, 4vw, 46px) 12px 64px;
+      overflow-x: clip;
+    }
+
+    .paper {
+      position: relative;
+      width: min(100%, 210mm);
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: clamp(18px, 3vw, 34px);
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(47, 49, 52, 0.032) 1px, transparent 1px) 0 0 / 18px 18px,
+        radial-gradient(circle at 22% 16%, rgba(255,255,255,0.85), transparent 22%),
+        radial-gradient(circle at 78% 2%, rgba(141, 36, 41, 0.07), transparent 20%),
+        linear-gradient(180deg, var(--soft), var(--paper));
+      border: 1px solid rgba(25, 28, 32, 0.22);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .paper::before,
+    .paper::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      pointer-events: none;
+      border: 1px solid rgba(32, 36, 42, 0.2);
+      z-index: -1;
+    }
+
+    .paper::after {
+      inset: 19px;
+      border-color: rgba(101, 22, 27, 0.17);
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: end;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-mid);
+    }
+
+    .issue,
+    .date-box {
+      display: grid;
+      gap: 5px;
+      color: var(--blue);
+      font-size: 12px;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .date-box {
+      justify-items: end;
+      text-align: right;
+    }
+
+    .issue strong,
+    .date-box strong {
+      font-size: 18px;
+      color: var(--red-deep);
+      letter-spacing: 0.04em;
+    }
+
+    .brand {
+      text-align: center;
+    }
+
+    .brand .en {
+      display: block;
+      color: var(--muted);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(14px, 2vw, 19px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand h1 {
+      margin: 2px 0 0;
+      color: var(--ink);
+      font-size: clamp(52px, 8.2vw, 86px);
+      line-height: 0.92;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .subbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--blue);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .subbar .badge {
+      padding: 4px 9px;
+      color: #fbf8f0;
+      background: var(--red);
+      border: 0;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .subbar .ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .lead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(270px, 0.94fr);
+      gap: clamp(22px, 3.6vw, 36px);
+      padding-top: clamp(20px, 3.4vw, 30px);
+    }
+
+    .photo-frame {
+      position: relative;
+      margin: 0;
+      border: 1px solid var(--line-mid);
+      background: #e9e7e0;
+      box-shadow: inset 0 0 0 7px rgba(250, 249, 245, 0.72);
+      cursor: zoom-in;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.92) contrast(1.04);
+    }
+
+    .hero-photo {
+      aspect-ratio: 0.92 / 1;
+    }
+
+    .hero-photo img {
+      object-position: 50% 38%;
+    }
+
+    figcaption {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      max-width: min(88%, 360px);
+      padding: 7px 11px;
+      color: #fbf8f0;
+      background: rgba(32, 34, 36, 0.68);
+      border-left: 1px solid rgba(251, 248, 240, 0.54);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .headline {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .rubric {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px solid rgba(101, 22, 27, 0.36);
+      border-bottom: 1px solid rgba(101, 22, 27, 0.36);
+      color: var(--red-deep);
+      font-size: 13px;
+      font-weight: 800;
+      background: transparent;
+    }
+
+    .headline h2 {
+      margin: 0;
+      color: var(--red-deep);
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .dek {
+      margin: 0;
+      color: var(--blue);
+      font-size: 17px;
+      line-height: 1.72;
+      font-weight: 650;
+    }
+
+    .lede-copy {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.8;
+      text-align: justify;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line-mid);
+      background: rgba(250, 249, 245, 0.48);
+    }
+
+    .stat {
+      min-height: 64px;
+      padding: 12px 13px;
+      border-right: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .stat:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .stat:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--blue);
+      font-size: 18px;
+      line-height: 1.18;
+    }
+
+    .banner {
+      margin: clamp(22px, 3.4vw, 32px) 0 clamp(18px, 2.6vw, 26px);
+      padding: 7px 12px;
+      color: #fbf8f0;
+      background: var(--red-deep);
+      border: 0;
+      font-size: clamp(17px, 2.4vw, 24px);
+      font-weight: 800;
+      line-height: 1.18;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .media-board {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(238px, 0.58fr);
+      gap: clamp(18px, 3vw, 28px);
+      align-items: start;
+      margin: 0 0 clamp(24px, 3.8vw, 36px);
+      padding: clamp(8px, 1.5vw, 12px) 0 clamp(24px, 3.6vw, 34px);
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .video-report,
+    .reel-card,
+    .quiz-panel,
+    .classifieds {
+      border: 1px solid var(--line-soft);
+      background:
+        linear-gradient(rgba(250, 249, 245, 0.72), rgba(250, 249, 245, 0.72)),
+        repeating-linear-gradient(0deg, transparent 0 16px, rgba(47, 49, 52, 0.035) 16px 17px);
+    }
+
+    .video-report,
+    .reel-card {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .video-report h3,
+    .reel-card h3,
+    .quiz-panel h3,
+    .classifieds h3 {
+      margin: 0 0 8px;
+      color: var(--red-deep);
+      font-size: clamp(21px, 2.7vw, 29px);
+      line-height: 1.12;
+      font-weight: 800;
+    }
+
+    .video-report p,
+    .reel-card p,
+    .quiz-panel p,
+    .classifieds p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.82;
+    }
+
+    .video-shell {
+      position: relative;
+      margin: 12px 0 12px;
+      border: 1px solid var(--line-mid);
+      background: #202124;
+      box-shadow: inset 0 0 0 7px rgba(250, 249, 245, 0.7);
+    }
+
+    .video-shell::before {
+      content: "ON AIR";
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      z-index: 2;
+      padding: 4px 7px;
+      color: #fbf8f0;
+      background: var(--red-deep);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .video-shell video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #202124;
+    }
+
+    .reel-photo {
+      height: clamp(210px, 29vw, 286px);
+      margin: 12px 0 10px;
+      border-width: 1px;
+    }
+
+    .reel-photo img {
+      object-position: 50% 35%;
+    }
+
+    .reel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .reel-actions .press-button {
+      min-width: 0;
+      font-size: 13px;
+    }
+
+    .interactive-deck {
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 0.62fr);
+      gap: clamp(12px, 2vw, 18px);
+      margin: -2px 0 clamp(22px, 3vw, 30px);
+    }
+
+    .dispatch {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 12px;
+      border: 1px solid var(--line-soft);
+      background:
+        linear-gradient(90deg, rgba(250, 249, 245, 0.72), rgba(232, 229, 220, 0.58)),
+        repeating-linear-gradient(90deg, transparent 0 12px, rgba(47, 49, 52, 0.035) 12px 13px);
+    }
+
+    .dispatch strong {
+      color: var(--red-deep);
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .dispatch p {
+      margin: 0;
+      color: var(--blue);
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .press-button {
+      min-width: 86px;
+      min-height: 44px;
+      border: 1px solid var(--red-deep);
+      color: #fbf8f0;
+      background: var(--red);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .press-button:hover,
+    .press-button:focus-visible {
+      outline: 2px solid rgba(191, 141, 56, 0.72);
+      outline-offset: 2px;
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .blessing-slip {
+      display: grid;
+      align-content: center;
+      min-height: 76px;
+      padding: 10px 12px;
+      border: 1px solid rgba(101, 22, 27, 0.24);
+      background: rgba(250, 249, 245, 0.62);
+      color: var(--blue);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 0.4fr);
+      gap: clamp(22px, 3.2vw, 34px);
+      align-items: start;
+    }
+
+    .classifieds {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 6px;
+    }
+
+    .classified-item {
+      min-height: 144px;
+      padding: 14px 15px;
+      border-right: 1px solid var(--line-soft);
+    }
+
+    .classified-item:last-child {
+      border-right: 0;
+    }
+
+    .classified-item small {
+      display: inline-block;
+      margin-bottom: 7px;
+      padding: 2px 6px;
+      color: #fbf8f0;
+      background: var(--red-deep);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .classified-item h3 {
+      font-size: 19px;
+    }
+
+    .classified-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 220ms ease;
+    }
+
+    .classified-answer > p {
+      overflow: hidden;
+      color: var(--red-deep);
+      font-weight: 900;
+    }
+
+    .classified-item.is-open .classified-answer {
+      grid-template-rows: 1fr;
+      margin-top: 7px;
+    }
+
+    .news-stack {
+      display: grid;
+      gap: clamp(14px, 2.2vw, 22px);
+      align-content: start;
+      align-items: start;
+    }
+
+    .story {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(210px, 0.82fr);
+      gap: clamp(16px, 2.8vw, 28px);
+      align-items: start;
+      padding: clamp(12px, 2vw, 18px) 0;
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 0;
+    }
+
+    .story:last-child {
+      padding-bottom: clamp(12px, 2vw, 18px);
+    }
+
+    .story.reverse {
+      grid-template-columns: minmax(0, 1.12fr) minmax(210px, 0.78fr);
+    }
+
+    .mini-photo {
+      aspect-ratio: 4 / 3;
+      border-width: 1px;
+    }
+
+    .mini-photo.tall {
+      aspect-ratio: 0.82 / 1;
+    }
+
+    .mini-photo.wide {
+      aspect-ratio: 1.42 / 1;
+    }
+
+    .story-copy h3,
+    .panel h3 {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: clamp(23px, 3vw, 34px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .story-copy p,
+    .panel p,
+    .editorial p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.88;
+      text-align: justify;
+    }
+
+    .kicker {
+      display: inline-block;
+      margin-bottom: 7px;
+      padding: 3px 7px;
+      color: #fbf8f0;
+      background: var(--line);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .side {
+      display: grid;
+      gap: clamp(14px, 2vw, 20px);
+      align-content: start;
+    }
+
+    .panel {
+      padding: 14px;
+      border: 1px solid var(--line-soft);
+      background:
+        linear-gradient(rgba(250, 249, 245, 0.7), rgba(250, 249, 245, 0.7)),
+        repeating-linear-gradient(0deg, transparent 0 14px, rgba(47, 49, 52, 0.035) 14px 15px);
+    }
+
+    .certificate {
+      position: relative;
+      padding: 16px 14px 20px;
+      border: 1px solid rgba(101, 22, 27, 0.34);
+      background: rgba(250, 249, 245, 0.68);
+      text-align: center;
+    }
+
+    .quiz-panel {
+      padding: 14px;
+    }
+
+    .quiz-question {
+      min-height: 64px;
+      padding: 11px;
+      border: 1px solid var(--line-soft);
+      background: rgba(255, 255, 255, 0.32);
+      font-weight: 800;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .quiz-options button {
+      min-height: 42px;
+      padding: 7px 9px;
+      border: 1px solid rgba(101, 22, 27, 0.32);
+      color: var(--red-deep);
+      background: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .quiz-options button:hover,
+    .quiz-options button:focus-visible {
+      outline: 2px solid rgba(141, 36, 41, 0.34);
+      outline-offset: 2px;
+      background: rgba(141, 36, 41, 0.08);
+    }
+
+    .quiz-result {
+      margin-top: 9px !important;
+      color: var(--red-deep) !important;
+      font-weight: 900;
+    }
+
+    .certificate::after {
+      content: "已认证";
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(101, 22, 27, 0.44);
+      border-radius: 999px;
+      color: rgba(169, 57, 50, 0.78);
+      font-size: 16px;
+      font-weight: 900;
+      transform: rotate(-15deg);
+    }
+
+    .certificate small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .certificate h3 {
+      margin: 7px 0 10px;
+      color: var(--red-deep);
+      font-size: 26px;
+      line-height: 1.08;
+    }
+
+    .certificate p {
+      margin: 0 auto;
+      max-width: 15em;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .tag-list span {
+      padding: 4px 7px;
+      border: 1px solid var(--line-soft);
+      color: var(--blue);
+      background: rgba(255,255,255,0.32);
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .scratch-panel {
+      position: relative;
+      min-height: 164px;
+      padding: 14px;
+      border: 1px solid var(--line-soft);
+      background: rgba(250, 249, 245, 0.66);
+      overflow: hidden;
+    }
+
+    .scratch-panel h3 {
+      margin: 0 0 7px;
+      color: var(--red-deep);
+      font-size: 21px;
+      line-height: 1.18;
+    }
+
+    .scratch-message {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 96px;
+      padding: 12px;
+      border: 1px dashed rgba(47, 49, 52, 0.3);
+      color: var(--blue);
+      background: rgba(231, 218, 192, 0.66);
+      font-size: 15px;
+      line-height: 1.55;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .scratch-canvas {
+      position: absolute;
+      inset: 50px 12px 12px;
+      width: calc(100% - 24px);
+      height: calc(100% - 62px);
+      cursor: crosshair;
+      touch-action: none;
+      border: 1px solid rgba(101, 22, 27, 0.32);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2.2vw, 20px);
+      align-items: start;
+      padding-top: clamp(12px, 1.8vw, 18px);
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .gallery .photo-frame {
+      height: clamp(285px, 31vw, 392px);
+      aspect-ratio: auto;
+      border-width: 1px;
+    }
+
+    .gallery img {
+      object-position: center 38%;
+    }
+
+    .editorial {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(180px, 0.55fr);
+      gap: clamp(20px, 3vw, 30px);
+      margin-top: clamp(22px, 3.4vw, 34px);
+      padding-top: clamp(18px, 2.8vw, 28px);
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .editorial h2 {
+      margin: 0 0 8px;
+      color: var(--red-deep);
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .quote-card {
+      position: relative;
+      display: grid;
+      align-content: center;
+      min-height: 160px;
+      padding: 14px;
+      border: 1px solid rgba(101, 22, 27, 0.32);
+      color: var(--blue);
+      background: rgba(250, 249, 245, 0.58);
+      text-align: center;
+    }
+
+    .quote-card strong {
+      display: block;
+      color: var(--red-deep);
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .quote-card span {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .footerline {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+
+    .paper.is-celebrating .banner {
+      animation: headline-pop 520ms ease-out;
+    }
+
+    .paper.reading-mode {
+      --paper: #e8e5dc;
+      --soft: #f6f4ec;
+      filter: saturate(0.8) contrast(1.05);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 40;
+      max-width: min(92vw, 520px);
+      padding: 12px 16px;
+      color: #fff8e8;
+      background: rgba(35, 56, 83, 0.94);
+      border: 1px solid rgba(255, 248, 231, 0.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+      font-size: 14px;
+      line-height: 1.45;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(18, 20, 23, 0.88);
+    }
+
+    .photo-lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-card {
+      position: relative;
+      width: min(92vw, 900px);
+      max-height: 88dvh;
+      padding: 12px;
+      border: 1px solid rgba(255, 248, 231, 0.5);
+      background: #f4ecd8;
+      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    .lightbox-card img {
+      display: block;
+      width: 100%;
+      max-height: calc(88dvh - 86px);
+      object-fit: contain;
+      background: #1a1d20;
+    }
+
+    .lightbox-card p {
+      margin: 8px 40px 0 0;
+      color: var(--blue);
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      right: 12px;
+      bottom: 9px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      color: var(--line);
+      background: transparent;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      z-index: 60;
+      top: -34px;
+      left: 50%;
+      width: 70px;
+      padding: 4px 6px;
+      color: #fff8e8;
+      background: var(--red);
+      border: 1px solid rgba(255, 248, 231, 0.55);
+      font-size: 12px;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+      animation: paper-fall 1500ms cubic-bezier(.22,.82,.28,1) forwards;
+    }
+
+    @keyframes paper-fall {
+      0% {
+        transform: translate3d(0, -20px, 0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--fall-x), 102dvh, 0) rotate(var(--fall-r));
+        opacity: 0.94;
+      }
+    }
+
+    @keyframes headline-pop {
+      0% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.025) rotate(-0.25deg);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    [contenteditable="true"] {
+      outline: 0 solid transparent;
+      border-radius: 3px;
+    }
+
+    [contenteditable="true"]:focus-visible {
+      outline: 2px solid rgba(191, 141, 56, 0.7);
+      outline-offset: 3px;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    @media (max-width: 760px) {
+      .toolbar {
+        position: static;
+        flex-wrap: wrap;
+      }
+
+      .paper {
+        min-height: 0;
+      }
+
+      .masthead,
+      .subbar,
+      .lead,
+      .interactive-deck,
+      .media-board,
+      .content-grid,
+      .story,
+      .story.reverse,
+      .editorial {
+        grid-template-columns: 1fr;
+      }
+
+      .issue,
+      .date-box,
+      .brand {
+        justify-items: center;
+        text-align: center;
+      }
+
+      .subbar .ticker {
+        white-space: normal;
+      }
+
+      .hero-photo {
+        aspect-ratio: 0.86 / 1;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dispatch {
+        grid-template-columns: 1fr;
+      }
+
+      .classifieds {
+        grid-template-columns: 1fr;
+      }
+
+      .classified-item {
+        border-right: 0;
+        border-bottom: 1px solid rgba(47, 49, 52, 0.55);
+      }
+
+      .classified-item:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 210mm;
+        min-height: 297mm;
+        background: var(--paper);
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .interactive-deck,
+      .toast,
+      .photo-lightbox,
+      .scratch-canvas,
+      .reel-actions,
+      .quiz-options {
+        display: none !important;
+      }
+
+      .scratch-panel,
+      .media-board,
+      .classifieds,
+      .quiz-panel {
+        break-inside: avoid;
+      }
+
+      .stage {
+        padding: 0;
+      }
+
+      .paper {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" aria-label="页面工具">
+    <button type="button" data-print>打印 / 保存 PDF</button>
+    <button type="button" data-celebrate>号外动效</button>
+    <button type="button" data-reading-mode>怀旧纸色</button>
+  </div>
+
+  <main class="stage">
+    <article class="paper" aria-label="毕业日报纪念报纸">
+      <header class="masthead">
+        <div class="issue" contenteditable="true" spellcheck="false">
+          <span>第 18 号成人特刊</span>
+          <strong>高中毕业纪念版</strong>
+          <span>一生一刊 · 永不再版</span>
+        </div>
+
+        <div class="brand" contenteditable="true" spellcheck="false">
+          <span class="en">Graduation Daily News</span>
+          <h1>毕业日报</h1>
+        </div>
+
+        <div class="date-box" contenteditable="true" spellcheck="false">
+          <span>2026 年 5 月 14 日</span>
+          <strong>星期四</strong>
+          <span>盛夏启程 · 今日发行</span>
+        </div>
+      </header>
+
+      <section class="subbar" aria-label="今日热搜">
+        <span class="badge">今日热搜</span>
+        <span class="ticker" contenteditable="true" spellcheck="false">高中毕业快乐 ｜ 18岁成年解锁 ｜ 奔赴山海开场 ｜ 合法熬夜追剧打游戏资格生效</span>
+        <span>Family Edition</span>
+      </section>
+
+      <section class="lead">
+        <figure class="photo-frame hero-photo">
+          <img src="assets/grad-bouquet.jpg" alt="毕业生穿着毕业袍手捧花束的照片" width="1279" height="1706" fetchpriority="high">
+          <figcaption contenteditable="true" spellcheck="false">本报头版摄影：她站在五月的风里，手捧鲜花，也手握下一章的入场券。</figcaption>
+        </figure>
+
+        <div class="headline">
+          <span class="rubric">特别报道 · 人生新篇章</span>
+          <h2 contenteditable="true" spellcheck="false">重磅！18岁毕业生圆满通关高中副本</h2>
+          <p class="dek" contenteditable="true" spellcheck="false">今日，本报确认：一位闪闪发光的毕业生正式解锁成年人身份，并获得奔赴山海、闯入人海、拥抱盛夏的长期资格。</p>
+          <p class="lede-copy" contenteditable="true" spellcheck="false">恭喜毕业快乐！祝贺18岁长大成年，解锁人生新篇章。毕业是奔赴山海的开场，愿你既有前程可奔赴，亦有岁月可回首。终将跃入人海，各有风雨灿烂。</p>
+
+          <div class="stat-strip" aria-label="毕业快讯数据">
+            <div class="stat">
+              <span>Age</span>
+              <strong contenteditable="true" spellcheck="false">18 岁</strong>
+            </div>
+            <div class="stat">
+              <span>Status</span>
+              <strong contenteditable="true" spellcheck="false">高中毕业</strong>
+            </div>
+            <div class="stat">
+              <span>Next Stop</span>
+              <strong contenteditable="true" spellcheck="false">山海与人海</strong>
+            </div>
+            <div class="stat">
+              <span>Special Permit</span>
+              <strong contenteditable="true" spellcheck="false">合法熬夜</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="banner" contenteditable="true" spellcheck="false">号外！号外！属于她的盛夏正式开版</div>
+
+      <section class="interactive-deck" aria-label="互动喜报">
+        <div class="dispatch">
+          <strong>号外电报</strong>
+          <p data-dispatch-text>点击发报，随机播送一条来自未来的好消息。</p>
+          <button class="press-button" type="button" data-dispatch>发报</button>
+        </div>
+        <div class="blessing-slip" data-blessing>今日签文：先吃喜欢的甜品，再去喜欢的远方。</div>
+      </section>
+
+      <section class="media-board" aria-label="典礼影像和今日图集">
+        <article class="video-report">
+          <span class="kicker">典礼影像</span>
+          <h3 contenteditable="true" spellcheck="false">现场视频上线：她走上台的那一秒，头版开始播放</h3>
+          <div class="video-shell">
+            <video controls preload="metadata" poster="assets/ceremony-screen.png">
+              <source src="assets/graduation-ceremony.mp4" type="video/mp4">
+              你的浏览器暂时不支持播放这段毕业典礼视频。
+            </video>
+          </div>
+          <p contenteditable="true" spellcheck="false">把掌声、灯光和那一刻的认真，都收进这段影像里。多年以后再点开，仍然能听见今天的骄傲。</p>
+        </article>
+
+        <article class="reel-card" aria-label="可切换照片报道">
+          <span class="kicker">今日图集</span>
+          <h3 data-reel-title>头版人物：鲜花与毕业袍</h3>
+          <figure class="photo-frame reel-photo">
+            <img data-reel-img src="assets/grad-bouquet.jpg" alt="毕业生穿毕业袍手捧花束的照片" width="1279" height="1706" loading="lazy">
+          </figure>
+          <p data-reel-caption>一束花，一顶帽子，一次认真长大的公开发表。</p>
+          <div class="reel-actions">
+            <button class="press-button" type="button" data-reel-prev>上一张</button>
+            <button class="press-button" type="button" data-reel-next>下一张</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="news-stack">
+          <article class="story">
+            <figure class="photo-frame mini-photo wide">
+              <img src="assets/ceremony-screen.png" alt="毕业典礼现场大屏幕上出现毕业生的画面" width="2520" height="1346" loading="lazy">
+            </figure>
+            <div class="story-copy">
+              <span class="kicker">现场直击</span>
+              <h3 contenteditable="true" spellcheck="false">典礼现场传来好消息：掌声很大，未来更大</h3>
+              <p contenteditable="true" spellcheck="false">毕业帽落下之前，她已经把努力、勇气和温柔都装进行囊。镜头记录下这一刻，也替家人把骄傲按下暂停键。</p>
+            </div>
+          </article>
+
+          <article class="story reverse">
+            <div class="story-copy">
+              <span class="kicker">家有喜报</span>
+              <h3 contenteditable="true" spellcheck="false">亲友团一致通过：今天的主角值得所有鲜花</h3>
+              <p contenteditable="true" spellcheck="false">从被牵着往前走，到可以大大方方站在人群中央，她把长大这件事完成得漂亮又笃定。愿这份被爱包围的底气，陪她走过更远的路。</p>
+            </div>
+            <figure class="photo-frame mini-photo">
+              <img src="assets/grad-with-mom.jpg" alt="毕业生和家人手捧花束合影" width="1706" height="1279" loading="lazy">
+            </figure>
+          </article>
+
+          <div class="gallery" aria-label="毕业照片拼贴">
+            <figure class="photo-frame">
+              <img src="assets/portrait-coat.jpg" alt="毕业生穿绿色裙子和白色外套的照片" width="1280" height="1707" loading="lazy">
+            </figure>
+            <figure class="photo-frame">
+              <img src="assets/portrait-dress.jpg" alt="毕业生穿绿色裙子的照片" width="1280" height="1707" loading="lazy">
+            </figure>
+            <figure class="photo-frame">
+              <img src="assets/grad-with-brother.jpg" alt="毕业生穿毕业袍和亲友合影" width="1279" height="1706" loading="lazy">
+            </figure>
+          </div>
+
+          <section class="classifieds" aria-label="复古报纸趣味栏目">
+            <article class="classified-item">
+              <small>老广告</small>
+              <h3 contenteditable="true" spellcheck="false">盛夏限定：快乐补给站开张</h3>
+              <p contenteditable="true" spellcheck="false">主营冰饮、长觉、追剧、游戏和不被闹钟追赶的早晨。毕业生凭笑容可无限续杯。</p>
+            </article>
+            <article class="classified-item" data-riddle>
+              <small>字谜</small>
+              <h3 contenteditable="true" spellcheck="false">本期谜面</h3>
+              <p contenteditable="true" spellcheck="false">什么东西越走越远，却一直把家人的祝福带在身边？</p>
+              <button class="press-button" type="button" data-riddle-toggle>揭晓</button>
+              <div class="classified-answer">
+                <p>答案：她的新人生。</p>
+              </div>
+            </article>
+            <article class="classified-item">
+              <small>小新闻</small>
+              <h3 contenteditable="true" spellcheck="false">今日重要通知</h3>
+              <p contenteditable="true" spellcheck="false">据不完全统计，亲友团已准备好在未来很多年继续转发她的好消息。</p>
+            </article>
+          </section>
+        </div>
+
+        <aside class="side">
+          <section class="certificate">
+            <small>Official Fun Permit</small>
+            <h3 contenteditable="true" spellcheck="false">合法熬夜打游戏 / 追剧资格证</h3>
+            <p contenteditable="true" spellcheck="false">经家庭特别委员会审议，准许毕业生在盛夏期间适度放松，快乐优先，休息也要认真。</p>
+          </section>
+
+          <section class="quiz-panel" data-quiz aria-label="成年资格认证问答">
+            <span class="kicker">互动问答</span>
+            <h3>成年资格认证</h3>
+            <p class="quiz-question" data-quiz-question>第 1 题：毕业后的第一个盛夏，最应该先做什么？</p>
+            <div class="quiz-options">
+              <button type="button" data-quiz-option="2">睡到自然醒，再认真吃一顿喜欢的饭</button>
+              <button type="button" data-quiz-option="1">立刻制定一个超长人生计划表</button>
+              <button type="button" data-quiz-option="2">和家人朋友拍很多值得回看的照片</button>
+            </div>
+            <p class="quiz-result" data-quiz-result>请选择一项，领取专属认证。</p>
+          </section>
+
+          <section class="scratch-panel" aria-label="刮刮乐祝福">
+            <h3>盛夏刮刮乐</h3>
+            <div class="scratch-message">隐藏奖项：获得一次被全家认真夸奖的机会，长期有效。</div>
+            <canvas class="scratch-canvas" data-scratch width="420" height="170" aria-label="刮开祝福涂层"></canvas>
+          </section>
+
+          <section class="panel">
+            <span class="kicker">今日人物档案</span>
+            <h3 contenteditable="true" spellcheck="false">闪光关键词</h3>
+            <p contenteditable="true" spellcheck="false">她的18岁不是句号，而是一个会发光的冒号：后面还有大学、远方、朋友、热爱和许多崭新的自己。</p>
+            <div class="tag-list" aria-label="关键词">
+              <span>勇敢</span>
+              <span>自由</span>
+              <span>漂亮通关</span>
+              <span>前程可期</span>
+              <span>盛夏限定</span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <span class="kicker">快讯播报</span>
+            <h3 contenteditable="true" spellcheck="false">成年人上线</h3>
+            <p contenteditable="true" spellcheck="false">从今天起，她拥有更多选择，也拥有继续做自己的权利。愿每一次出发，都带着被祝福过的勇气。</p>
+          </section>
+        </aside>
+      </section>
+
+      <section class="editorial">
+        <div>
+          <span class="kicker">本报社论</span>
+          <h2 contenteditable="true" spellcheck="false">毕业快乐，享受属于你的盛夏</h2>
+          <p contenteditable="true" spellcheck="false">愿你在人生的新章节里，既能认真追梦，也能痛快玩耍；既能拥抱未知，也能记得回头看看来时的光。愿你未来的日子，有热爱撑腰，有好运同行，有家人在身后一直为你鼓掌。</p>
+        </div>
+        <div class="quote-card" contenteditable="true" spellcheck="false">
+          <strong>前程可奔赴<br>岁月可回首</strong>
+          <span>终将跃入人海，各有风雨灿烂。毕业快乐，十八岁快乐。</span>
+        </div>
+      </section>
+
+      <footer class="footerline" contenteditable="true" spellcheck="false">
+        <span>主办：爱她的家人朋友们</span>
+        <span>本版编辑：专属表哥/表姐祝福小分队</span>
+        <span>发行：2026 盛夏</span>
+      </footer>
+    </article>
+  </main>
+
+  <div class="photo-lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="照片放大查看">
+    <div class="lightbox-card">
+      <img data-lightbox-img alt="">
+      <p data-lightbox-caption></p>
+      <button class="lightbox-close" type="button" data-lightbox-close aria-label="关闭照片">×</button>
+    </div>
+  </div>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script>
+    const paper = document.querySelector(".paper");
+    const printButton = document.querySelector("[data-print]");
+    const celebrateButton = document.querySelector("[data-celebrate]");
+    const readingModeButton = document.querySelector("[data-reading-mode]");
+    const dispatchButton = document.querySelector("[data-dispatch]");
+    const dispatchText = document.querySelector("[data-dispatch-text]");
+    const blessing = document.querySelector("[data-blessing]");
+    const reelImg = document.querySelector("[data-reel-img]");
+    const reelTitle = document.querySelector("[data-reel-title]");
+    const reelCaption = document.querySelector("[data-reel-caption]");
+    const reelPrev = document.querySelector("[data-reel-prev]");
+    const reelNext = document.querySelector("[data-reel-next]");
+    const quizQuestion = document.querySelector("[data-quiz-question]");
+    const quizResult = document.querySelector("[data-quiz-result]");
+    const quizOptions = document.querySelectorAll("[data-quiz-option]");
+    const riddleToggle = document.querySelector("[data-riddle-toggle]");
+    const riddle = document.querySelector("[data-riddle]");
+    const toast = document.querySelector("[data-toast]");
+    const lightbox = document.querySelector("[data-lightbox]");
+    const lightboxImg = document.querySelector("[data-lightbox-img]");
+    const lightboxCaption = document.querySelector("[data-lightbox-caption]");
+    const lightboxClose = document.querySelector("[data-lightbox-close]");
+
+    const dispatches = [
+      "来自未来的快讯：她会在新的城市遇见很好的人，也会成为很好的人。",
+      "家庭通讯社确认：今日起，夸奖额度不限量，鲜花掌声持续供应。",
+      "盛夏专线报道：睡到自然醒、慢慢吃早餐、痛快追剧均已列入合法日程。",
+      "人生编辑部提示：下一章允许大胆改稿，也允许慢慢校对。",
+      "独家消息：山海已开放预约，人海也准备好迎接一个明亮的新名字。"
+    ];
+
+    const slips = [
+      "今日签文：先吃喜欢的甜品，再去喜欢的远方。",
+      "好运批注：大胆一点，未来会接住你。",
+      "盛夏批注：把今天拍成照片，把明天写成新篇。",
+      "成人说明：可以熬夜，但快乐之后也要好好睡觉。",
+      "家人附言：你只管往前走，身后一直有人鼓掌。"
+    ];
+
+    const reelItems = [
+      {
+        title: "头版人物：鲜花与毕业袍",
+        caption: "一束花，一顶帽子，一次认真长大的公开发表。",
+        src: "assets/grad-bouquet.jpg",
+        alt: "毕业生穿毕业袍手捧花束的照片"
+      },
+      {
+        title: "今日人物：绿裙与五月风",
+        caption: "镜头在这里停顿，是因为今天的主角值得被好好看见。",
+        src: "assets/portrait-dress.jpg",
+        alt: "毕业生穿绿色裙子的照片"
+      },
+      {
+        title: "亲友头条：并肩出镜",
+        caption: "长大的新闻里，家人永远是最稳定的版面。",
+        src: "assets/family-portrait.jpg",
+        alt: "毕业生和家人的合影"
+      },
+      {
+        title: "典礼前线：屏幕上的瞬间",
+        caption: "这一秒被放大给全场，也被收藏给以后。",
+        src: "assets/ceremony-screen.png",
+        alt: "毕业典礼现场大屏幕上的毕业生"
+      }
+    ];
+
+    const quizQuestions = [
+      {
+        question: "第 1 题：毕业后的第一个盛夏，最应该先做什么？",
+        options: [
+          ["睡到自然醒，再认真吃一顿喜欢的饭", 2],
+          ["立刻制定一个超长人生计划表", 1],
+          ["和家人朋友拍很多值得回看的照片", 2]
+        ]
+      },
+      {
+        question: "第 2 题：成年人的隐藏技能是什么？",
+        options: [
+          ["可以勇敢选择，也可以及时求助", 2],
+          ["永远不紧张，永远不迷茫", 0],
+          ["把喜欢的事情慢慢做成自己的路", 2]
+        ]
+      },
+      {
+        question: "第 3 题：奔赴山海前，最重要的行李是？",
+        options: [
+          ["被爱过的底气", 2],
+          ["满格电量和充电器", 1],
+          ["对世界继续好奇的心", 2]
+        ]
+      }
+    ];
+
+    let reelIndex = 0;
+    let quizIndex = 0;
+    let quizScore = 0;
+
+    let toastTimer;
+
+    printButton.addEventListener("click", () => {
+      window.print();
+    });
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("is-visible");
+      }, 2200);
+    }
+
+    function launchConfetti() {
+      const words = ["毕业快乐", "十八岁", "前程可期", "盛夏开版", "号外"];
+      paper.classList.add("is-celebrating");
+      window.setTimeout(() => paper.classList.remove("is-celebrating"), 560);
+
+      for (let i = 0; i < 22; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.textContent = words[i % words.length];
+        piece.style.left = `${8 + Math.random() * 84}vw`;
+        piece.style.background = i % 3 === 0 ? "var(--line)" : i % 3 === 1 ? "var(--red)" : "var(--red-deep)";
+        piece.style.setProperty("--fall-x", `${-90 + Math.random() * 180}px`);
+        piece.style.setProperty("--fall-r", `${-220 + Math.random() * 440}deg`);
+        piece.style.animationDelay = `${Math.random() * 260}ms`;
+        document.body.append(piece);
+        piece.addEventListener("animationend", () => piece.remove(), { once: true });
+      }
+    }
+
+    celebrateButton.addEventListener("click", () => {
+      launchConfetti();
+      showToast("号外已发行：今天的主角值得全场加粗。");
+    });
+
+    readingModeButton.addEventListener("click", () => {
+      const enabled = paper.classList.toggle("reading-mode");
+      readingModeButton.classList.toggle("is-active", enabled);
+      readingModeButton.textContent = enabled ? "经典纸色" : "怀旧纸色";
+    });
+
+    dispatchButton.addEventListener("click", () => {
+      const next = dispatches[Math.floor(Math.random() * dispatches.length)];
+      const slip = slips[Math.floor(Math.random() * slips.length)];
+      dispatchText.textContent = next;
+      blessing.textContent = slip;
+      launchConfetti();
+    });
+
+    function updateReel() {
+      const item = reelItems[reelIndex];
+      reelImg.src = item.src;
+      reelImg.alt = item.alt;
+      reelTitle.textContent = item.title;
+      reelCaption.textContent = item.caption;
+    }
+
+    reelPrev.addEventListener("click", () => {
+      reelIndex = (reelIndex - 1 + reelItems.length) % reelItems.length;
+      updateReel();
+      showToast("图集已切换到上一版照片。");
+    });
+
+    reelNext.addEventListener("click", () => {
+      reelIndex = (reelIndex + 1) % reelItems.length;
+      updateReel();
+      showToast("图集已切换到下一版照片。");
+    });
+
+    function renderQuiz() {
+      if (quizIndex >= quizQuestions.length) {
+        const verdict = quizScore >= 5
+          ? "认证通过：成年快乐值满格，允许大胆奔赴下一章。"
+          : "认证通过：成长无需满分，保持快乐和好奇就很厉害。";
+        quizQuestion.textContent = verdict;
+        quizResult.textContent = `总分 ${quizScore} / 6，本报正式盖章：毕业快乐，未来可期。`;
+        quizOptions.forEach((button) => {
+          button.hidden = true;
+        });
+        launchConfetti();
+        return;
+      }
+
+      const current = quizQuestions[quizIndex];
+      quizQuestion.textContent = current.question;
+      quizResult.textContent = `第 ${quizIndex + 1} / ${quizQuestions.length} 题`;
+      quizOptions.forEach((button, index) => {
+        const option = current.options[index];
+        button.hidden = false;
+        button.textContent = option[0];
+        button.dataset.quizOption = option[1];
+      });
+    }
+
+    quizOptions.forEach((button) => {
+      button.addEventListener("click", () => {
+        quizScore += Number(button.dataset.quizOption);
+        quizIndex += 1;
+        renderQuiz();
+      });
+    });
+
+    riddleToggle.addEventListener("click", () => {
+      const opened = riddle.classList.toggle("is-open");
+      riddleToggle.textContent = opened ? "收起" : "揭晓";
+    });
+
+    document.querySelectorAll(".photo-frame img").forEach((img) => {
+      img.addEventListener("click", () => {
+        const caption = img.closest("figure")?.querySelector("figcaption")?.textContent?.trim() || img.alt || "毕业纪念照片";
+        lightboxImg.src = img.currentSrc || img.src;
+        lightboxImg.alt = img.alt;
+        lightboxCaption.textContent = caption;
+        lightbox.classList.add("is-open");
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove("is-open");
+      lightboxImg.removeAttribute("src");
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && lightbox.classList.contains("is-open")) {
+        closeLightbox();
+      }
+    });
+
+    function setupScratchCard() {
+      const canvas = document.querySelector("[data-scratch]");
+      if (!canvas) {
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      const rect = () => canvas.getBoundingClientRect();
+
+      function paintCover() {
+        const width = canvas.width;
+        const height = canvas.height;
+        const gradient = ctx.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, "#bf8d38");
+        gradient.addColorStop(0.55, "#d7b464");
+        gradient.addColorStop(1, "#8f6f2c");
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(255, 248, 231, 0.92)";
+        ctx.font = "700 22px Songti SC, STSong, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("刮开领取隐藏祝福", width / 2, height / 2);
+      }
+
+      function scratch(clientX, clientY) {
+        const box = rect();
+        const scaleX = canvas.width / box.width;
+        const scaleY = canvas.height / box.height;
+        const x = (clientX - box.left) * scaleX;
+        const y = (clientY - box.top) * scaleY;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      let scratching = false;
+      paintCover();
+
+      canvas.addEventListener("pointerdown", (event) => {
+        scratching = true;
+        canvas.setPointerCapture(event.pointerId);
+        scratch(event.clientX, event.clientY);
+      });
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (scratching) {
+          scratch(event.clientX, event.clientY);
+        }
+      });
+
+      canvas.addEventListener("pointerup", () => {
+        scratching = false;
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        scratching = false;
+      });
+    }
+
+    renderQuiz();
+    updateReel();
+    setupScratchCard();
+  </script>
+</body>
+</html>
